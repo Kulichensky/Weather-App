@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyPulse — Прогноз погоды</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230EA5E9'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23FDE047'/%3E%3Cpath d='M16 5v3M16 24v3M5 16h3M24 16h3M8.2 8.2l2.1 2.1M21.7 21.7l2.1 2.1M8.2 23.8l2.1-2.1M21.7 10.3l2.1-2.1' stroke='%23FDE047' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container" id="appRoot">
+    <!-- Шапка -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SkyPulse</div>
+          <div class="brand-sub" id="brandSub">Погода и качество воздуха</div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div class="search-wrapper">
+          <form class="search-box" id="searchForm" autocomplete="off">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="text"
+              id="cityInput"
+              class="search-input"
+              placeholder="Поиск города (Бишкек, Москва)..."
+              aria-label="Search city"
+            />
+            <button type="submit" class="btn btn-primary" id="searchBtn">Найти</button>
+          </form>
+          <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
+        </div>
+
+        <button type="button" class="btn btn-pill" id="geoBtn" title="Определить моё местоположение">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span id="geoBtnLabel">Моё место</span>
+        </button>
+
+        <button type="button" class="btn btn-pill" id="refreshBtn" title="Обновить данные" aria-label="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+        </button>
+
+        <div class="segmented-toggle" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" id="btnLangRu">RU</button>
+          <button type="button" class="seg-btn" id="btnLangEn">EN</button>
+        </div>
+
+        <div class="segmented-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" class="seg-btn active" id="btnCelsius">°C</button>
+          <button type="button" class="seg-btn" id="btnFahrenheit">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Чипсы городов -->
+    <div class="cities-bar" id="citiesBar"></div>
+
+    <!-- Статус / Ошибка -->
+    <div class="status-banner" id="statusBanner">
+      <span id="statusMessage"></span>
+      <button type="button" class="btn btn-pill" id="retryBtn" style="padding: 6px 12px; font-size: 0.8rem;">Повторить</button>
+    </div>
+
+    <!-- Основной дашборд -->
+    <main class="dashboard-grid" id="dashboardGrid">
+      <div class="left-column">
+        <!-- Главная карточка погоды -->
+        <section class="card hero-card" id="heroCard">
+          <div class="hero-top">
+            <div>
+              <h1 class="location-name" id="locationName">Бишкек, Кыргызстан</h1>
+              <p class="location-date" id="locationDate">Загрузка времени...</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-glass" id="favBtn">
+                <span id="favIcon">☆</span>
+                <span id="favLabel">В избранное</span>
+              </button>
+              <span class="badge-live" id="liveBadge">
+                <span class="dot-live"></span>
+                <span id="liveBadgeText">Live</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-main">
+            <div>
+              <div class="current-temp" id="currentTemp">--°</div>
+              <div class="weather-condition" id="weatherCondition">Загрузка...</div>
+              <div class="temp-minmax" id="tempMinMax">Макс --° · Мин --°</div>
+            </div>
+            <div class="hero-icon-wrap" id="heroIcon"></div>
+          </div>
+
+          <div class="advice-box">
+            <span class="advice-badge" id="adviceBadge">Совет</span>
+            <span id="weatherAdvice">Загружаем рекомендации...</span>
+          </div>
+        </section>
+
+        <!-- Почасовой прогноз на 24 часа -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="hourlyTitle">Погода на 24 часа</h2>
+          </div>
+          <div class="hourly-scroll" id="hourlyContainer"></div>
+        </section>
+
+        <!-- Подробные показатели -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="highlightsTitle">Подробности на сегодня</h2>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-amber">🌡</span>
+                <span class="metric-label" id="lblFeels">Ощущается как</span>
+              </div>
+              <div class="metric-value" id="metricFeels">--°</div>
+              <div class="metric-sub" id="subFeels">Комфортная температура</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-sky">💧</span>
+                <span class="metric-label" id="lblHumidity">Влажность</span>
+              </div>
+              <div class="metric-value" id="metricHumidity">--%</div>
+              <div class="metric-sub" id="subHumidity">Относительная влажность</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-sky">💨</span>
+                <span class="metric-label" id="lblWind">Ветер</span>
+              </div>
+              <div class="metric-value" id="metricWind">-- км/ч</div>
+              <div class="metric-sub" id="subWind">Скорость у поверхности</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-amber">☀️</span>
+                <span class="metric-label" id="lblUv">УФ-индекс</span>
+              </div>
+              <div class="metric-value" id="metricUv">--</div>
+              <div class="metric-sub" id="metricUvSub">Максимум за день</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-indigo">⏱</span>
+                <span class="metric-label" id="lblPressure">Давление</span>
+              </div>
+              <div class="metric-value" id="metricPressure">-- гПа</div>
+              <div class="metric-sub" id="subPressure">Атмосферное давление</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-top">
+                <span class="metric-icon mi-indigo">🌅</span>
+                <span class="metric-label" id="lblSun">Восход / Закат</span>
+              </div>
+              <div class="metric-value" id="metricSun" style="font-size: 1.05rem;">-- / --</div>
+              <div class="metric-sub" id="subSun">Световой день</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Правая колонка -->
+      <div class="right-column">
+        <aside class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="dailyTitle">Прогноз на 7 дней</h2>
+          </div>
+          <div class="daily-list" id="dailyContainer"></div>
+        </aside>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="aqiTitle">Качество воздуха (AQI)</h2>
+          </div>
+          <div class="aqi-top">
+            <span class="aqi-number" id="aqiValue">--</span>
+            <span class="aqi-pill aqi-good" id="aqiStatus">Загрузка</span>
+          </div>
+          <div class="aqi-bar">
+            <div class="aqi-marker" id="aqiMarker" style="left: 15%;"></div>
+          </div>
+          <div class="aqi-grid">
+            <div class="aqi-item">
+              <div class="aqi-item-label" id="lblPm25">Частицы PM2.5</div>
+              <div class="aqi-item-val" id="aqiPm25">--</div>
+            </div>
+            <div class="aqi-item">
+              <div class="aqi-item-label" id="lblPm10">Частицы PM10</div>
+              <div class="aqi-item-val" id="aqiPm10">--</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer" id="footerText">
+      Данные: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo Weather &amp; Air Quality API</a> · HTML, CSS &amp; JavaScript
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
