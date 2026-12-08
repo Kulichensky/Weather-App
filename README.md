@@ -3,9 +3,9 @@
 Минималистичное и адаптивное веб-приложение прогноза погоды в светлом стиле, созданное на чистом **HTML5, CSS3 и Vanilla JavaScript** (без сторонних библиотек) с использованием **Open-Meteo API**.
 
 ## Ссылки на проект
-- **Живой сайт (GitHub Pages):** `[https://kulichensky.github.io/Weather-App/]`
-- **Дизайн-макет (Figma):** `[https://www.figma.com/design/ze4eDEE9dPpCyDqHsvZp2A/Weather-App?node-id=0-1&t=XrVQxGxv6cZzYQk8-1]`
-- **Презентация:** `[https://drive.google.com/file/d/1XJhU191a6d7uVQ13UkrRijcF0bmojL-0/view?usp=sharing]`
+- **Живой сайт (GitHub Pages):** [Открыть SkyPulse Weather](https://kulichensky.github.io/Weather-App/)
+- **Дизайн-макет (Figma):** [Открыть макет в Figma](https://www.figma.com/design/ze4eDEE9dPpCyDqHsvZp2A/Weather-App?node-id=0-1&t=XrVQxGxv6cZzYQk8-1)
+- **Презентация:** [Открыть презентацию (PDF)](https://drive.google.com/file/d/1XJhU191a6d7uVQ13UkrRijcF0bmojL-0/view?usp=sharing)
 
 ## Основные возможности
 - **Переключение языка (RU / EN):** мгновенная смена языка всего интерфейса, прогнозов, советов и поиска городов.
